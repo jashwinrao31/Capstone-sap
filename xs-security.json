@@ -1,0 +1,38 @@
+{
+  "xsappname": "capstone-loyalty",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Customer",
+      "description": "Customer access"
+    },
+    {
+      "name": "$XSAPPNAME.RetailStaff",
+      "description": "Retail Staff access"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Administrator access"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Customer",
+      "scope-references": [
+        "$XSAPPNAME.Customer"
+      ]
+    },
+    {
+      "name": "RetailStaff",
+      "scope-references": [
+        "$XSAPPNAME.RetailStaff"
+      ]
+    },
+    {
+      "name": "Admin",
+      "scope-references": [
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ]
+}

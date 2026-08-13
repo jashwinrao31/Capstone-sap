@@ -1,0 +1,42 @@
+### Get Customers
+GET http://localhost:4004/odata/v4/loyalty/Customers
+
+### Get Transactions
+GET http://localhost:4004/odata/v4/loyalty/Transactions
+
+### Create Online Transaction
+POST http://localhost:4004/odata/v4/loyalty/Transactions
+Content-Type: application/json
+
+{
+  "ID": "T1004",
+  "customer_ID": "1002",
+  "channel": "POS",
+  "amount": 700,
+  "txnDate": "2026-08-13T10:30:00Z"
+}
+
+### Create Store Transaction
+POST http://localhost:4004/odata/v4/loyalty/Transactions
+Content-Type: application/json
+
+{
+  "ID": "T1005",
+  "customer_ID": "1002",
+  "channel": "Store",
+  "amount": 2500,
+  "txnDate": "2026-08-13T11:00:00Z"
+}
+
+### Get Redemptions
+GET http://localhost:4004/odata/v4/loyalty/Redemptions
+
+### Redeem Points
+
+POST http://localhost:4004/odata/v4/loyalty/Customers('1002')/redeemPoints
+Content-Type: application/json
+
+{
+  "pointsUsed": 50,
+  "remarks": "Festival Discount"
+}

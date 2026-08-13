@@ -1,0 +1,44 @@
+{
+  "name": "Capstone",
+  "version": "1.0.0",
+  "private": true,
+
+  "dependencies": {
+    "@sap/cds": "^9",
+    "@cap-js/hana": "^2",
+    "@sap/xssec": "^4"
+  },
+
+  "devDependencies": {
+    "@cap-js/sqlite": "^2.4",
+    "@sap/cds-dk": "^9",
+    "cds-plugin-ui5": "^0.17.0",
+    "rimraf": "^5.0.5",
+    "mbt": "^1.2.49"
+  },
+
+  "scripts": {
+    "start": "cds run",
+    "watch": "cds watch",
+    "watch-loyalty": "cds watch --open capstone.loyalty.ui.loyalty/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "undeploy": "cf undeploy Capstone --delete-services --delete-service-keys --delete-service-brokers",
+    "build": "rimraf resources mta_archives && mbt build --mtar archive",
+    "deploy": "cf deploy mta_archives/archive.mtar --retries 1"
+  },
+
+  "cds": {
+    "requires": {
+      "auth": {
+        "kind": "dummy"
+      }
+    }
+  },
+
+  "workspaces": [
+    "app/*"
+  ],
+
+  "sapux": [
+    "app/loyalty"
+  ]
+}

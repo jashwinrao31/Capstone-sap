@@ -1,0 +1,117 @@
+_schema-version: 3.3.0
+ID: Capstone
+description: A simple CAP project.
+version: 1.0.0
+modules:
+  - name: Capstone-srv
+    type: nodejs
+    path: gen/srv
+    requires:
+      - name: Capstone-db
+      - name: Capstone-auth
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    parameters:
+      buildpack: nodejs_buildpack
+      instances: 1
+    build-parameters:
+      builder: npm-ci
+  - name: Capstone-db-deployer
+    type: hdb
+    path: gen/db
+    requires:
+      - name: Capstone-db
+    parameters:
+      buildpack: nodejs_buildpack
+  - name: Capstone-app-content
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: Capstone-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: resources
+      requires:
+        - artifacts:
+            - capstoneloyaltyuiloyalty.zip
+          name: capstoneloyaltyuiloyalty
+          target-path: resources/
+  - name: capstoneloyaltyuiloyalty
+    type: html5
+    path: app/loyalty
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build:cf
+      supported-platforms:
+        []
+resources:
+  - name: Capstone-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: Capstone-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-name: Capstone-html5-service
+      service-plan: app-host
+  - name: Capstone-destination-service
+    type: org.cloudfoundry.managed-service
+    parameters:
+      config:
+        HTML5Runtime_enabled: false
+        init_data:
+          instance:
+            destinations:
+              - Authentication: NoAuthentication
+                Name: ui5
+                ProxyType: Internet
+                Type: HTTP
+                URL: https://ui5.sap.com
+            existing_destinations_policy: update
+        version: 1.0.0
+      service: destination
+      service-name: Capstone-destination-service
+      service-plan: lite
+  - name: Capstone-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: Capstone-${org}-${space}
+        tenant-mode: dedicated
+        oauth2-configuration:
+          credential-types:
+            - "binding-secret"
+            - "x509"
+        role-collections:
+          - name: 'Customer (Capstone ${org}-${space})'
+            description: 'generated'
+            role-template-references:
+              - '$XSAPPNAME.Customer'
+          - name: 'Admin (Capstone ${org}-${space})'
+            description: 'generated'
+            role-template-references:
+              - '$XSAPPNAME.Admin'
+          - name: 'RetailStaff (Capstone ${org}-${space})'
+            description: 'generated'
+            role-template-references:
+              - '$XSAPPNAME.RetailStaff'
+parameters:
+  deploy_mode: html5-repo
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
